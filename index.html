@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111b4e">
+<title>My Monthly Money Plan</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111b4e'/%3E%3Crect x='11' y='38' width='9' height='14' rx='2' fill='%233984e5'/%3E%3Crect x='22' y='30' width='9' height='22' rx='2' fill='%2326a568'/%3E%3Crect x='33' y='22' width='9' height='30' rx='2' fill='%239565df'/%3E%3Crect x='44' y='14' width='9' height='38' rx='2' fill='%23ed9a3e'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABlUlEQVR4nO2bMU4DMRBFZ60cAAoa0lJwFgrukYouVSSEREVHlXtQcBYKWmgo4AakiBZZjj3jISx/7ZnXZcfK/v93vPIm3oEUnC6vvzXjUXy+PQ21Y8WBrZguIYURuGLr5olkD9l0ejCeI9cNBx3Qq3mivLcgDeiN1CN7D7DATwAWrv5I7DWkB6wwevYpgBaAZrDY/jHmO8B8AAu0gN/wevtVrF3cnai+q7kO4MzX1FOaC+Cv8QDQAtB4AGgBaMwHMJt1wP3VY7G2eb6Z7Lyz6ADOfE39GGYRABIPAC0AjQeAFoDGfACTrgPOHs6LtY/1+5SnrmayDuDM19T/C/NTwANAC0DjAaAFoDEfgHodcLnaFmsv29VRYhCoOoAzX1OfI+angAeAFoDGA0ALQOMBoAWg8QDQAtB4AGgBaDwAzWDpaS+uS7/6xnXp39+4Lu0C0+4SG4hsbpYm2r9B4lMALQBNINK9Z9cLo+eQHrBA7NWnQPzBQhekHg86oOcQct5Ys72sD7iLyt4DeugGyYPKYCsdoblwO/z+Zfulx638AAAAAElFTkSuQmCC">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #172554;
+    --muted: #64748b;
+    --navy: #111b4e;
+    --blue: #1769d2;
+    --green: #078348;
+    --purple: #7540c8;
+    --orange: #c76512;
+    --paper: #f5f7fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 12px 18px;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(circle at 10% 0%, #e5edff 0, transparent 38%),
+                linear-gradient(135deg, #f7f8fc, #edf2fb);
+  }
+  .app { width: min(1480px, 100%); margin: 0 auto; }
+  header { margin-bottom: 10px; }
+  .eyebrow { color: #5270a5; text-transform: uppercase; letter-spacing: .14em; font-size: 10px; font-weight: 800; }
+  h1 { margin: 4px 0 3px; font-size: clamp(25px, 4vw, 34px); letter-spacing: -.04em; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+  .panel {
+    background: rgba(255,255,255,.9); border: 1px solid #e1e8f4;
+    border-radius: 20px; padding: 14px; box-shadow: 0 12px 36px rgba(29,52,98,.08);
+  }
+  .income-panel { display: grid; grid-template-columns: 1fr minmax(210px, 300px); gap: 14px; align-items: center; }
+  label { display: block; font-size: 12px; font-weight: 750; color: #405477; margin-bottom: 7px; }
+  .input-wrap { position: relative; }
+  .currency { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: 800; }
+  input {
+    width: 100%; border: 1.5px solid #cbd7e9; border-radius: 13px;
+    padding: 12px 15px 12px 43px; font: 750 23px/1.2 inherit; color: var(--ink);
+    outline: none; background: #fff; transition: border-color .2s, box-shadow .2s;
+  }
+  input:focus { border-color: #3979d8; box-shadow: 0 0 0 4px rgba(57,121,216,.13); }
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+  .income-total { padding: 14px 17px; border-radius: 16px; background: #eef4ff; }
+  .income-total span { display: block; color: #607392; font-size: 12px; font-weight: 700; }
+  .income-total strong { display: block; margin-top: 4px; font-size: 26px; letter-spacing: -.03em; }
+  .main-dashboard { display:grid; grid-template-columns:minmax(360px,1.25fr) minmax(380px,1.2fr) minmax(210px,230px); gap:14px; margin-top:12px; align-items:stretch; }
+  .dashboard-grid { display:grid; grid-template-columns:1fr; gap:12px; align-self:stretch; }
+  .allocation-card, .overview-card { padding:14px; border:1px solid #e5ebf5; border-radius:18px; background:#fbfcff; }
+  .allocation-card .row { grid-template-columns:40px minmax(0,1fr) 108px; gap:8px; }
+  .allocation-card .numbers { min-width:0; }
+  .allocation-card .amount-input { max-width:108px; font-size:18px; }
+  .section-head { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:0 2px 10px; }
+  h2 { font-size: 19px; margin: 0; letter-spacing: -.02em; }
+  .section-head p { color: var(--muted); margin: 0; font-size: 12px; }
+  .allocation { display: grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap: 8px; }
+  .allocation-card .allocation { grid-template-columns:1fr; }
+  .row {
+    display: grid; grid-template-columns: 54px minmax(0,1fr) auto;
+    align-items: center; gap: 10px; padding: 10px 11px;
+    border-radius: 17px; border: 1px solid transparent;
+  }
+  .icon { width: 40px; height: 40px; display:grid; place-items:center; border-radius: 12px; font-size: 20px; }
+  .row-title { font-size: 14px; font-weight: 800; }
+  .row-note { color: #60708b; font-size: 10px; margin-top: 3px; line-height:1.3; }
+  .numbers { text-align: right; min-width: 118px; }
+  .amount { display:block; font-size: clamp(19px, 3vw, 25px); font-weight: 850; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .percent { display:block; color: #52627d; font-size: 13px; font-weight: 750; margin-top: 2px; }
+  .living { background:#eaf3ff; border-color:#d5e6ff; }
+  .living .icon { background:#d3e7ff; }
+  .savings { background:#e9f9ef; border-color:#d0f0dc; }
+  .savings .icon { background:#cef0d9; }
+  .invest { background:#f1ebff; border-color:#e1d5ff; }
+  .invest .icon { background:#e1d4ff; }
+  .freedom { background:#fff3e2; border-color:#ffe4bd; }
+  .freedom .icon { background:#ffe2b8; }
+  .amount-input { width: 100%; max-width: 135px; text-align: right; padding: 6px 8px; border: 1.5px solid rgba(23,37,84,.14); border-radius: 10px; background: rgba(255,255,255,.75); font-family: inherit; font-size: clamp(16px, 2.4vw, 20px); font-weight: 850; letter-spacing: -.035em; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .amount-input:focus { border-color: #3979d8; box-shadow: 0 0 0 4px rgba(57,121,216,.13); background: #fff; }
+  .adjust-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .adjust-note { flex: 1 1 260px; min-height: 18px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  .reset-btn { font-family: inherit; font-size: 13px; font-weight: 750; color: #8a4a0d; background: #fff3e2; border: 1px solid #ffe4bd; border-radius: 12px; padding: 10px 14px; cursor: pointer; }
+  .reset-btn:hover { background: #ffe9c9; }
+  .bar-wrap { margin-top: 0; }
+  .bar { display:flex; overflow:hidden; height:13px; border-radius:99px; background:#e8edf5; }
+  .bar span { display:block; height:100%; transition:width .2s; }
+  .bar .b1 { background:#3984e5; width:28%; }
+  .bar .b2 { background:#26a568; width:20%; }
+  .bar .b3 { background:#9565df; width:40%; }
+  .bar .b4 { background:#ed9a3e; width:12%; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:9px; color:#64748b; font-size:10px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:5px; }
+  .info-rail { display:grid; gap:10px; align-content:start; }
+  .investment-plan { margin-top:0; padding:13px; border-radius:17px; background:#f7f3ff; border:1px solid #e5d9ff; }
+  .investment-plan h3 { margin:0 0 5px; font-size:15px; }
+  .investment-plan > p { margin:0 0 10px; color:#64748b; font-size:11px; line-height:1.45; }
+  .investment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-content:start; }
+  .investment-item:first-child { grid-column:1 / -1; }
+  .investment-item { padding:9px; border-radius:13px; background:rgba(255,255,255,.72); border:1px solid #e5d9ff; }
+  .investment-item strong { display:block; color:var(--purple); font-size:19px; letter-spacing:-.03em; }
+  .fund-name { min-height:34px; margin-top:5px; color:var(--ink); font-size:12px; font-weight:800; line-height:1.35; }
+  .fund-meta { margin-top:6px; color:#64748b; font-size:10px; line-height:1.45; }
+  .fund-price { display:block; margin-top:6px; color:var(--navy); font-size:16px; font-weight:900; letter-spacing:-.02em; }
+  .fund-price small { color:#64748b; font-size:10px; font-weight:700; letter-spacing:0; }
+  .fund-date { display:block; margin-top:3px; color:#7b86a0; font-size:10px; }
+  .fund-link { display:inline-block; margin-top:6px; color:#2458b8; font-size:10px; font-weight:800; text-decoration:none; }
+  .fund-link:hover { text-decoration:underline; }
+  .price-tools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:13px 0 0; }
+  .investment-routine { margin-top:10px; padding:10px; border:1px solid #e5d9ff; border-radius:12px; background:rgba(255,255,255,.72); }
+  .investment-routine h4 { margin:0 0 7px; color:var(--ink); font-size:11px; }
+  .routine-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .routine-item { padding:7px; border-radius:9px; background:#f7f3ff; color:#64748b; font-size:9px; line-height:1.35; }
+  .routine-item strong { display:block; margin-bottom:2px; color:var(--navy); font-size:12px; }
+  .refresh-funds { font-family:inherit; font-size:11px; font-weight:800; color:#2458b8; background:#eef4ff; border:1px solid #cfe0ff; border-radius:10px; padding:8px 11px; cursor:pointer; }
+  .refresh-funds:hover { background:#e2edff; }
+  .refresh-funds:disabled { cursor:wait; opacity:.65; }
+  .snapshot-note { margin:0; color:#7b86a0; font-size:10px; line-height:1.45; }
+  .mini { padding:13px; border-radius:17px; background:#f7f9fd; border:1px solid #e5ebf5; }
+  .mini h3 { margin:0 0 8px; font-size:14px; }
+  .mini p { margin:0; color:#64748b; font-size:12px; line-height:1.55; }
+  .info-rail .mini p { font-size:10px; line-height:1.3; }
+  .highlight-number { display:inline-block; padding:2px 8px; border-radius:8px; color:var(--navy); background:#eaf1ff; font-size:1.14em; font-weight:900; letter-spacing:-.025em; white-space:nowrap; }
+  .total-line { display:flex; justify-content:space-between; align-items:center; padding:12px 16px; margin-top:12px; border-radius:14px; color:white; background:linear-gradient(110deg,#111b4e,#1759b4); }
+  .total-line strong { font-size:20px; }
+  header { position:relative; }
+  .theme-toggle { position:absolute; top:0; right:0; padding:7px 10px; border:1px solid #cbd7e9; border-radius:10px; color:#405477; background:rgba(255,255,255,.72); font:750 11px/1.2 inherit; cursor:pointer; }
+  .theme-toggle:hover { background:#fff; }
+  footer { text-align:center; color:#8390a6; font-size:11px; margin:18px 0 0; }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --ink:#e7eefb;
+    --muted:#a7b4cc;
+    --navy:#f4f7ff;
+    --blue:#77a9ff;
+    --green:#5bd29a;
+    --purple:#ba91ff;
+    --orange:#ffb15c;
+    --paper:#111827;
+  }
+  html[data-theme="dark"] body {
+    color:var(--ink);
+    background:radial-gradient(circle at 10% 0%,#17294d 0,transparent 38%),linear-gradient(135deg,#0b1220,#111a2c);
+  }
+  html[data-theme="dark"] .eyebrow { color:#8fb2ed; }
+  html[data-theme="dark"] .panel { background:rgba(17,26,45,.94); border-color:#2b3b5b; box-shadow:0 12px 36px rgba(0,0,0,.25); }
+  html[data-theme="dark"] label,
+  html[data-theme="dark"] .currency { color:#b8c5db; }
+  html[data-theme="dark"] .subtitle,
+  html[data-theme="dark"] .hint,
+  html[data-theme="dark"] .section-head p,
+  html[data-theme="dark"] .row-note,
+  html[data-theme="dark"] .legend,
+  html[data-theme="dark"] .fund-meta,
+  html[data-theme="dark"] .fund-date,
+  html[data-theme="dark"] .snapshot-note,
+  html[data-theme="dark"] .investment-plan > p,
+  html[data-theme="dark"] .mini p { color:#a7b4cc; }
+  html[data-theme="dark"] input,
+  html[data-theme="dark"] .amount-input { background:#0f1a2d; border-color:#3b4e70; color:var(--ink); }
+  html[data-theme="dark"] input:focus,
+  html[data-theme="dark"] .amount-input:focus { border-color:#77a9ff; box-shadow:0 0 0 4px rgba(119,169,255,.16); background:#0f1a2d; }
+  html[data-theme="dark"] .income-total { background:#1b2b4a; }
+  html[data-theme="dark"] .income-total span { color:#a7b4cc; }
+  html[data-theme="dark"] .allocation-card,
+  html[data-theme="dark"] .overview-card,
+  html[data-theme="dark"] .mini { background:#162238; border-color:#2b3b5b; }
+  html[data-theme="dark"] .living { background:#173252; border-color:#28558c; }
+  html[data-theme="dark"] .living .icon { background:#245887; }
+  html[data-theme="dark"] .savings { background:#14382d; border-color:#24674d; }
+  html[data-theme="dark"] .savings .icon { background:#24654d; }
+  html[data-theme="dark"] .invest { background:#2d234d; border-color:#5b4394; }
+  html[data-theme="dark"] .invest .icon { background:#57408d; }
+  html[data-theme="dark"] .freedom { background:#49321c; border-color:#8b5d2a; }
+  html[data-theme="dark"] .freedom .icon { background:#8d602b; }
+  html[data-theme="dark"] .percent { color:#b8c5db; }
+  html[data-theme="dark"] .bar { background:#2b3954; }
+  html[data-theme="dark"] .highlight-number { color:#eef4ff; background:#24395f; }
+  html[data-theme="dark"] .investment-plan { background:#211b38; border-color:#4d3b78; }
+  html[data-theme="dark"] .investment-item { background:#251f3d; border-color:#4d3b78; }
+  html[data-theme="dark"] .fund-price small { color:#a7b4cc; }
+  html[data-theme="dark"] .fund-link { color:#8db8ff; }
+  html[data-theme="dark"] .refresh-funds { color:#a9c7ff; background:#1c3156; border-color:#416da8; }
+  html[data-theme="dark"] .refresh-funds:hover { background:#25416f; }
+  html[data-theme="dark"] .investment-routine { background:#251f3d; border-color:#4d3b78; }
+  html[data-theme="dark"] .routine-item { background:#211b38; color:#a7b4cc; }
+  html[data-theme="dark"] .routine-item strong { color:#eef4ff; }
+  html[data-theme="dark"] .reset-btn { color:#ffd08a; background:#49321c; border-color:#8b5d2a; }
+  html[data-theme="dark"] .reset-btn:hover { background:#604322; }
+  html[data-theme="dark"] .theme-toggle { color:#d8e5ff; background:#1c2b4a; border-color:#3b5278; }
+  html[data-theme="dark"] .theme-toggle:hover { background:#263b63; }
+  @media (max-width:950px) {
+    .main-dashboard { grid-template-columns:1fr; }
+    .investment-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:700px) {
+    body { padding:16px 12px; }
+    .panel { padding:17px; border-radius:18px; }
+    .income-panel { grid-template-columns:1fr; }
+    .main-dashboard { grid-template-columns:1fr; }
+    .dashboard-grid { grid-template-columns:1fr; }
+    .allocation { grid-template-columns:1fr; }
+    .row { grid-template-columns:44px minmax(0,1fr) auto; gap:10px; padding:12px; }
+    .icon { width:42px; height:42px; font-size:21px; }
+    .row-title { font-size:14px; }
+    .row-note { font-size:11px; }
+    .numbers { min-width:120px; }
+    .amount-input { max-width:130px; padding:6px 8px; }
+    .investment-grid { grid-template-columns:1fr; }
+    .investment-item:first-child { grid-column:auto; }
+    .section-head { align-items:start; flex-direction:column; }
+    .theme-toggle { position:static; margin-top:10px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="eyebrow">Personal finance dashboard</div>
+    <h1>My Monthly Money Plan</h1>
+    <p class="subtitle">Build long-term wealth with consistent investing, cash savings, and controlled spending.</p>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="true">☀ Light mode</button>
+  </header>
+
+  <section class="panel">
+    <div class="income-panel">
+      <div>
+        <label for="income">Monthly take-home pay (after tax and insurance)</label>
+        <div class="input-wrap">
+          <span class="currency">¥</span>
+          <input id="income" type="number" min="0" step="1000" value="250000" inputmode="numeric" aria-describedby="income-hint">
+        </div>
+        <p class="hint" id="income-hint">Example starts at ¥250,000. Change your income to recalculate the allocation, or edit any amount directly.</p>
+      </div>
+      <div class="income-total">
+        <span>Available to allocate</span>
+        <strong id="available">¥250,000</strong>
+      </div>
+    </div>
+
+    <div class="main-dashboard">
+      <div class="dashboard-grid">
+      <div class="allocation-card">
+        <div class="section-head">
+          <h2>Monthly budget</h2>
+          <p>Tap any amount to edit.</p>
+        </div>
+
+        <div class="allocation" aria-live="polite">
+          <article class="row living">
+            <div class="icon">🏠</div>
+            <div><div class="row-title">Living Expenses</div><div class="row-note">¥70,000 default · essentials</div></div>
+            <div class="numbers"><input class="amount-input" id="living-amount" data-key="L" type="text" inputmode="numeric" autocomplete="off" value="¥70,000" aria-label="Living amount in yen"><span class="percent" id="living-percent">28%</span></div>
+          </article>
+          <article class="row invest">
+            <div class="icon">📈</div>
+            <div><div class="row-title">Investments</div><div class="row-note">¥100,000 max · fixed unless edited</div></div>
+            <div class="numbers"><input class="amount-input" id="invest-amount" data-key="V" type="text" inputmode="numeric" autocomplete="off" value="¥100,000" aria-label="Investments amount in yen"><span class="percent" id="invest-percent">40%</span></div>
+          </article>
+          <article class="row savings">
+            <div class="icon">🐷</div>
+            <div><div class="row-title">Savings</div><div class="row-note">Receives surplus after priorities</div></div>
+            <div class="numbers"><input class="amount-input" id="savings-amount" data-key="S" type="text" inputmode="numeric" autocomplete="off" value="¥50,000" aria-label="Savings amount in yen"><span class="percent" id="savings-percent">20%</span></div>
+          </article>
+          <article class="row freedom">
+            <div class="icon">☕</div>
+            <div><div class="row-title">Freedom Spending</div><div class="row-note">Flexible last · floor ¥10,000</div></div>
+            <div class="numbers"><input class="amount-input" id="freedom-amount" data-key="F" type="text" inputmode="numeric" autocomplete="off" value="¥30,000" aria-label="Freedom amount in yen"><span class="percent" id="freedom-percent">12%</span></div>
+          </article>
+        </div>
+
+        <div class="adjust-bar">
+          <p class="adjust-note" id="adjust-note" aria-live="polite"></p>
+          <button type="button" class="reset-btn" id="reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="overview-card">
+        <div class="section-head">
+          <h2>Monthly overview</h2>
+          <p>Priority allocation</p>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar" id="bar" role="img" aria-label="Allocation breakdown: 28 percent living, 20 percent savings, 40 percent investments, 12 percent freedom spending">
+            <span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span>
+          </div>
+          <div class="legend">
+            <span><i class="dot" style="background:#3984e5"></i><span id="leg-living">Living 28%</span></span>
+            <span><i class="dot" style="background:#9565df"></i><span id="leg-invest">Investments 40%</span></span>
+            <span><i class="dot" style="background:#26a568"></i><span id="leg-savings">Savings 20%</span></span>
+            <span><i class="dot" style="background:#ed9a3e"></i><span id="leg-freedom">Freedom 12%</span></span>
+          </div>
+        </div>
+        <div class="total-line"><span>Total allocated</span><strong id="total">¥250,000 · 100%</strong></div>
+      </div>
+    </div>
+
+      <div class="investment-plan">
+      <h3>📊 Investment allocation · up to ¥100,000/month</h3>
+      <p>Invest monthly and use the fund code/ISIN for Japanese mutual funds.</p>
+      <div class="investment-grid">
+        <div class="investment-item" data-fund-code="0331418A" data-isin="JP90C000H1T1" data-price="35767" data-price-date="2026-12-11">
+          <strong>¥60,000 · 60%</strong>
+          <div class="fund-name">eMAXIS Slim 全世界株式（オール・カントリー）</div>
+          <div class="fund-meta">Fund code: 0331418A<br>ISIN: JP90C000H1T1</div>
+          <span class="fund-price" id="fund-price-0331418A">¥35,767 <small>NAV / 基準価額</small></span>
+          <span class="fund-date" id="fund-date-0331418A">As of 2026-12-11</span>
+          <a class="fund-link" href="https://www.rakuten-sec.co.jp/web/fund/detail/?ID=JP90C000H1T1" target="_blank" rel="noopener">Rakuten Securities ↗</a>
+        </div>
+        <div class="investment-item" data-fund-code="0331C177" data-isin="JP90C000F7H5" data-price="24302" data-price-date="2026-12-11">
+          <strong>¥20,000 · 20%</strong>
+          <div class="fund-name">eMAXIS Slim 新興国株式インデックス</div>
+          <div class="fund-meta">Fund code: 0331C177<br>ISIN: JP90C000F7H5</div>
+          <span class="fund-price" id="fund-price-0331C177">¥24,302 <small>NAV / 基準価額</small></span>
+          <span class="fund-date" id="fund-date-0331C177">As of 2026-12-11</span>
+          <a class="fund-link" href="https://www.rakuten-sec.co.jp/web/fund/detail/?ID=JP90C000F7H5" target="_blank" rel="noopener">Rakuten Securities ↗</a>
+        </div>
+        <div class="investment-item" data-fund-code="0331118B" data-isin="JP90C000H373" data-price="25932" data-price-date="2026-12-11">
+          <strong>¥20,000 · 20%</strong>
+          <div class="fund-name">日経平均高配当利回り株ファンド</div>
+          <div class="fund-meta">Fund code: 0331118B<br>ISIN: JP90C000H373</div>
+          <span class="fund-price" id="fund-price-0331118B">¥25,932 <small>NAV / 基準価額</small></span>
+          <span class="fund-date" id="fund-date-0331118B">As of 2026-12-11</span>
+          <a class="fund-link" href="https://www.rakuten-sec.co.jp/web/fund/detail/?ID=JP90C000H373" target="_blank" rel="noopener">Rakuten Securities ↗</a>
+        </div>
+      </div>
+      <div class="price-tools">
+        <button type="button" class="refresh-funds" id="refresh-funds">↻ Refresh fund prices</button>
+        <p class="snapshot-note" id="price-status" aria-live="polite">Embedded prices are used until the official API responds.</p>
+      </div>
+      <div class="investment-routine">
+        <h4>Monthly investment routine</h4>
+        <div class="routine-grid">
+          <div class="routine-item"><strong>¥100,000</strong>invest monthly</div>
+          <div class="routine-item"><strong>60 / 20 / 20</strong>keep the mix</div>
+          <div class="routine-item"><strong>Long term</strong>avoid market timing</div>
+        </div>
+      </div>
+      </div>
+
+    <aside class="info-rail">
+      <div class="mini">
+        <h3>🛡️ Emergency fund</h3>
+        <p>Your existing <strong class="highlight-number">¥1,000,000</strong> emergency fund stays separate and untouched.<br>It is not part of this monthly allocation and is for genuine emergencies only.</p>
+      </div>
+      <div class="mini">
+        <h3>🎯 Annual targets</h3>
+        <p>Invest <strong class="highlight-number">¥1,200,000</strong> and save <strong class="highlight-number">¥600,000</strong> each year.<br>Total: <strong class="highlight-number">¥1,800,000</strong>, excluding the emergency fund.</p>
+      </div>
+      <div class="mini">
+      <h3>💡 Important rules</h3>
+      <p>Priority: living, investments, savings, then freedom.<br>Invest <strong class="highlight-number">¥100,000/month</strong>; surplus goes to savings.<br>When living rises, reduce freedom to <strong class="highlight-number">¥10,000</strong>, then savings.<br>Keep the <strong class="highlight-number">¥1,000,000</strong> emergency fund and avoid speculation.</p>
+      </div>
+      <div class="mini">
+        <h3>📋 Monthly check-in</h3>
+        <p>Confirm the <strong class="highlight-number">¥100,000</strong> investment transfer.<br>Save surplus and compare actual spending with the budget.<br>Leave the emergency fund untouched.</p>
+      </div>
+    </aside>
+  </section>
+  <footer>Personal budget planner · Amounts are in whole yen.</footer>
+</main>
+<script>
+  // <core>
+  const LIMITS = { freedomFloor: 10000, freedomCeil: 30000 };
+  const AUTO_INVESTMENT_CAP = 100000;
+
+  // Default priority is living, investments, savings, then freedom spending.
+  function defaultPlan(income) {
+    const L = Math.min(70000, income);
+    const availableAfterLiving = Math.max(0, income - L);
+    const V = Math.min(AUTO_INVESTMENT_CAP, availableAfterLiving);
+    const availableAfterInvestment = Math.max(0, availableAfterLiving - V);
+    const F = Math.min(30000, availableAfterInvestment);
+    const S = Math.max(0, availableAfterInvestment - F);
+    return { L, F, S, V };
+  }
+
+  // Where money comes from when an edited field goes up (and its floor),
+  // and where it goes when the edited field goes down (and its ceiling).
+  // Priority is living, investments, savings, then freedom spending.
+  // Investments stay unchanged unless the investment field is edited directly.
+  // L = living, F = freedom, S = savings, V = investments.
+  const TAKE = {
+    L: [['F', LIMITS.freedomFloor], ['S', 0]],
+    F: [['S', 0]],
+    S: [['F', LIMITS.freedomFloor], ['L', 0]],
+    V: [['F', LIMITS.freedomFloor], ['S', 0]]
+  };
+  const GIVE = {
+    L: [['S', Infinity]],
+    F: [['S', Infinity]],
+    S: [['F', LIMITS.freedomCeil]],
+    V: [['F', LIMITS.freedomCeil], ['S', Infinity]]
+  };
+
+  function applyEdit(plan, key, wanted) {
+    const next = { ...plan };
+    const delta = Math.max(0, Math.round(wanted)) - plan[key];
+    let short = 0;
+    if (delta > 0) {
+      let need = delta;
+      for (const [k, floor] of TAKE[key]) {
+        const take = Math.min(Math.max(0, next[k] - floor), need);
+        next[k] -= take; need -= take;
+      }
+      next[key] += delta - need;
+      short = need;
+    } else if (delta < 0) {
+      let give = -delta;
+      next[key] -= give;
+      for (const [k, ceil] of GIVE[key]) {
+        const put = Math.min(Math.max(0, ceil - next[k]), give);
+        next[k] += put; give -= put;
+      }
+    }
+    return { plan: next, short };
+  }
+  // </core>
+
+  const yen = new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY', maximumFractionDigits: 0 });
+  const incomeInput = document.getElementById('income');
+  const note = document.getElementById('adjust-note');
+  const IDS = { L: 'living', S: 'savings', V: 'invest', F: 'freedom' };
+  const NAMES = { L: 'Living', S: 'Savings', V: 'Investments', F: 'Freedom' };
+  const BARS = { L: 'b1', S: 'b2', V: 'b3', F: 'b4' };
+  let plan = defaultPlan(250000);
+
+  const total = p => p.L + p.F + p.S + p.V;
+
+  function render() {
+    const inc = total(plan);
+    document.getElementById('available').textContent = yen.format(inc);
+    const parts = [];
+    for (const k of Object.keys(IDS)) {
+      const input = document.getElementById(IDS[k] + '-amount');
+      if (!input.dataset.editing) input.value = yen.format(plan[k]);
+      const pct = inc > 0 ? plan[k] / inc * 100 : 0;
+      document.getElementById(IDS[k] + '-percent').textContent = pct.toFixed(1) + '%';
+      document.getElementById('leg-' + IDS[k]).textContent = NAMES[k] + ' ' + pct.toFixed(1) + '%';
+      document.querySelector('.bar .' + BARS[k]).style.width = pct + '%';
+      parts.push(pct.toFixed(1) + ' percent ' + NAMES[k].toLowerCase());
+    }
+    document.getElementById('bar').setAttribute('aria-label', 'Allocation breakdown: ' + parts.join(', '));
+    document.getElementById('total').textContent = yen.format(inc) + ' · ' + (inc > 0 ? '100%' : '0%');
+  }
+
+  function commitEdit(key, wanted) {
+    const before = plan;
+    const { plan: next, short } = applyEdit(plan, key, wanted);
+    const moves = Object.keys(IDS)
+      .filter(k => k !== key && next[k] !== before[k])
+      .map(k => NAMES[k] + ' ' + (next[k] > before[k] ? '+' : '−') + yen.format(Math.abs(next[k] - before[k])));
+    plan = next;
+    let msg = NAMES[key] + ' set to ' + yen.format(next[key]) + '.';
+    if (moves.length) msg += ' Adjusted: ' + moves.join(', ') + '.';
+    if (short > 0) msg += ' ' + yen.format(short) + ' of the change could not be covered by the other fields.';
+    note.textContent = msg;
+  }
+
+  document.querySelectorAll('.amount-input').forEach(input => {
+    const key = input.dataset.key;
+    input.addEventListener('focus', () => {
+      input.dataset.editing = '1';
+      input.value = String(plan[key]);
+      input.select();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') input.blur();
+      if (e.key === 'Escape') { input.value = String(plan[key]); input.blur(); }
+    });
+    input.addEventListener('blur', () => {
+      delete input.dataset.editing;
+      const digits = input.value.replace(/[^\d]/g, '');
+      if (digits !== '' && Number(digits) !== plan[key]) commitEdit(key, Number(digits));
+      render();
+    });
+  });
+
+  incomeInput.addEventListener('input', () => {
+    const raw = Number(incomeInput.value);
+    plan = defaultPlan(Number.isFinite(raw) && raw > 0 ? Math.round(raw) : 0);
+    note.textContent = '';
+    render();
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    plan = defaultPlan(total(plan));
+    note.textContent = 'Reset to the default plan.';
+    render();
+  });
+
+  const FUND_API_BASE = 'https://developer.am.mufg.jp';
+  const fundCards = [...document.querySelectorAll('.investment-item[data-fund-code]')];
+  const refreshFundsButton = document.getElementById('refresh-funds');
+  const priceStatus = document.getElementById('price-status');
+  const fundYen = new Intl.NumberFormat('ja-JP', { style: 'currency', currency: 'JPY', maximumFractionDigits: 0 });
+
+  function formatFundDate(value) {
+    const date = String(value || '');
+    return date.length === 8
+      ? 'As of ' + date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8)
+      : 'Latest available NAV';
+  }
+
+  async function refreshFundPrices() {
+    refreshFundsButton.disabled = true;
+    priceStatus.textContent = 'Refreshing from MUFG Asset Management…';
+    try {
+      const updates = await Promise.all(fundCards.map(async card => {
+        const response = await fetch(FUND_API_BASE + '/fund_information_latest/association_fund_cd/' + card.dataset.fundCode, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Fund API returned ' + response.status);
+        const body = await response.json();
+        const data = body && body.datasets && body.datasets[0];
+        if (!data || typeof data.nav !== 'number') throw new Error('Fund NAV was missing');
+        return { code: card.dataset.fundCode, nav: data.nav, date: data.base_date };
+      }));
+      updates.forEach(update => {
+        document.getElementById('fund-price-' + update.code).innerHTML = fundYen.format(update.nav) + ' <small>NAV / 基準価額</small>';
+        document.getElementById('fund-date-' + update.code).textContent = formatFundDate(update.date);
+      });
+      priceStatus.textContent = 'Updated from the official MUFG fund API just now.';
+    } catch (error) {
+      console.warn('Live fund-price refresh failed; keeping embedded prices.', error);
+      priceStatus.textContent = 'Live refresh unavailable; showing the embedded prices.';
+    } finally {
+      refreshFundsButton.disabled = false;
+    }
+  }
+
+  refreshFundsButton.addEventListener('click', refreshFundPrices);
+  const themeControl = document.getElementById('theme-toggle');
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const isDark = theme === 'dark';
+    themeControl.textContent = isDark ? '☀ Light mode' : '☾ Dark mode';
+    themeControl.setAttribute('aria-pressed', String(isDark));
+    try { localStorage.setItem('moneyPlanTheme', theme); } catch (error) {}
+  }
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('moneyPlanTheme') || 'dark'; } catch (error) {}
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+  themeControl.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+  render();
+  refreshFundPrices();
+</script>
+</body>
+</html>
