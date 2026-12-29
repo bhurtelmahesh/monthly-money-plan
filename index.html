@@ -215,6 +215,21 @@
     .section-head { align-items:start; flex-direction:column; }
     .theme-toggle { position:static; margin-top:10px; }
   }
+
+  .records { margin-top:14px; }
+  .rec-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+  .rec-form label { margin:0; }
+  .records input, .records select { display:block; width:100%; margin-top:5px; padding:8px 10px; font:700 15px/1.3 inherit; font-family:inherit; border:1.5px solid #cbd7e9; border-radius:10px; background:#fff; color:var(--ink); }
+  .records .wide { grid-column:1 / -1; }
+  .rec-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+  .rec-scroll { overflow-x:auto; }
+  .records table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
+  .records th, .records td { padding:8px; text-align:right; border-bottom:1px solid rgba(100,116,139,.25); white-space:nowrap; }
+  .records th:first-child, .records td:first-child, .records .memo { text-align:left; }
+  .records .memo { white-space:normal; min-width:120px; }
+  .records td button { margin-left:4px; cursor:pointer; font:inherit; color:inherit; background:none; border:1px solid #8aa0c4; border-radius:7px; padding:3px 7px; }
+  .records small { display:block; color:var(--muted); }
+  html[data-theme="dark"] .records input, html[data-theme="dark"] .records select { background:#0f1a2d; border-color:#3b4e70; }
 </style>
 </head>
 <body>
@@ -360,6 +375,35 @@
         <p>Confirm the <strong class="highlight-number">¥100,000</strong> investment transfer.<br>Save surplus and compare actual spending with the budget.<br>Leave the emergency fund untouched.</p>
       </div>
     </aside>
+  </section>
+
+  <section class="panel records" aria-labelledby="rec-title">
+    <div class="section-head"><h2 id="rec-title">Monthly records</h2><p>What actually happened each month. Saved in this browser.</p></div>
+    <form id="rec-form" class="rec-form">
+      <label>Month<input type="month" id="r-month" required></label>
+      <label>Take-home pay (¥)<input type="number" id="r-income" min="0" step="1" required></label>
+      <label>Living (¥)<input type="number" id="r-L" min="0" step="1" required></label>
+      <label>Investments (¥)<input type="number" id="r-V" min="0" step="1" required></label>
+      <label>Savings (¥)<input type="number" id="r-S" min="0" step="1" required></label>
+      <label>Freedom (¥)<input type="number" id="r-F" min="0" step="1" required></label>
+      <label class="wide">Note (optional)<input type="text" id="r-note" maxlength="200" placeholder="Bonus, travel, extra spending"></label>
+      <div class="wide rec-actions">
+        <button type="submit" class="refresh-funds">Save month</button>
+        <button type="button" class="reset-btn" id="r-fill">Fill from plan above</button>
+      </div>
+    </form>
+    <p class="hint" id="r-status" aria-live="polite"></p>
+    <div class="rec-actions">
+      <label>Year<select id="r-year"></select></label>
+      <button type="button" class="refresh-funds" id="r-export">Export CSV</button>
+      <button type="button" class="refresh-funds" id="r-import">Import CSV</button>
+      <input type="file" id="r-file" accept=".csv,text/csv" hidden>
+    </div>
+    <p id="r-summary" class="hint"></p>
+    <div class="rec-scroll"><table>
+      <thead><tr><th>Month</th><th>Take-home</th><th>Living</th><th>Investments</th><th>Savings</th><th>Freedom</th><th>Unassigned</th><th class="memo">Note</th><th></th></tr></thead>
+      <tbody id="r-body"></tbody><tfoot id="r-foot"></tfoot>
+    </table></div>
   </section>
   <footer>Personal budget planner · Amounts are in whole yen.</footer>
 </main>
@@ -548,6 +592,110 @@
   });
   render();
   refreshFundPrices();
+
+  // Monthly records
+  (() => {
+    const KEY = 'moneyPlanRecords';
+    const FIELDS = ['income', 'L', 'V', 'S', 'F'];
+    const HEAD = ['month', 'income', 'living', 'investments', 'savings', 'freedom', 'note'];
+    const $ = id => document.getElementById(id);
+    const say = t => { $('r-status').textContent = t; };
+    const valid = r => r && /^\d{4}-(0[1-9]|1[0-2])$/.test(r.month) && FIELDS.every(k => Number.isInteger(r[k]) && r[k] >= 0);
+    let records = [], locked = false;
+    try {
+      const data = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (!Array.isArray(data) || !data.every(valid)) throw new Error('bad data');
+      records = data;
+    } catch (e) { locked = true; say('Saved records could not be read, so saving is turned off to avoid overwriting them.'); }
+
+    function store(next) {
+      if (locked) return false;
+      try { localStorage.setItem(KEY, JSON.stringify(next)); }
+      catch (e) { say('Could not save. Browser storage is blocked or full.'); return false; }
+      records = next; return true;
+    }
+    const upsert = (list, r) => [...list.filter(x => x.month !== r.month), r].sort((a, b) => a.month.localeCompare(b.month));
+    const rest = r => r.income - r.L - r.V - r.S - r.F;
+    const signed = n => (n < 0 ? '−' : '') + yen.format(Math.abs(n));
+
+    function fill() {
+      $('r-income').value = total(plan);
+      ['L', 'V', 'S', 'F'].forEach(k => { $('r-' + k).value = plan[k]; });
+    }
+    function row(cells) {
+      const tr = document.createElement('tr');
+      cells.forEach(c => { const td = document.createElement('td'); td.append(c); tr.append(td); });
+      return tr;
+    }
+    function button(text, action) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text; b.onclick = action; return b;
+    }
+    function draw(year) {
+      const years = [...new Set([String(new Date().getFullYear()), ...records.map(r => r.month.slice(0, 4))])].sort().reverse();
+      $('r-year').replaceChildren(...years.map(y => new Option(y, y)));
+      $('r-year').value = years.includes(year) ? year : years[0];
+      const list = records.filter(r => r.month.startsWith($('r-year').value));
+      const sum = k => list.reduce((t, r) => t + r[k], 0);
+      $('r-body').replaceChildren(...[...list].reverse().map(r => {
+        const actions = document.createElement('span');
+        actions.append(button('Edit', () => {
+          $('r-month').value = r.month; FIELDS.forEach(k => { $('r-' + k).value = r[k]; });
+          $('r-note').value = r.note || ''; $('r-month').scrollIntoView({ block: 'center' });
+          say('Editing ' + r.month + '. Press Save month to update it.');
+        }), button('Delete', e => {
+          if (e.target.textContent === 'Delete') { e.target.textContent = 'Confirm delete'; return; }
+          const y = $('r-year').value;
+          if (store(records.filter(x => x.month !== r.month))) { draw(y); say('Deleted ' + r.month + '.'); }
+        }));
+        const tr = row([r.month, ...FIELDS.map(k => yen.format(r[k])), signed(rest(r)), r.note || '', actions]);
+        tr.children[7].className = 'memo'; return tr;
+      }));
+      $('r-foot').replaceChildren(...(list.length ? [row(['Total', ...FIELDS.map(k => yen.format(sum(k))), signed(list.reduce((t, r) => t + rest(r), 0)), '', ''])] : []));
+      $('r-summary').textContent = list.length
+        ? list.length + ' month(s) recorded. Invested ' + yen.format(sum('V')) + ' of ¥1,200,000. Saved ' + yen.format(sum('S')) + ' of ¥600,000.'
+        : 'No records for this year yet. Fill in a month above and press Save month.';
+    }
+
+    $('rec-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const r = { month: $('r-month').value, note: $('r-note').value.trim() };
+      FIELDS.forEach(k => { r[k] = Number($('r-' + k).value); });
+      if (!valid(r)) return say('Enter a month and whole yen amounts of 0 or more.');
+      const existed = records.some(x => x.month === r.month);
+      if (store(upsert(records, r))) { draw(r.month.slice(0, 4)); say((existed ? 'Updated ' : 'Saved ') + r.month + '.'); }
+    });
+    $('r-fill').onclick = fill;
+    $('r-year').onchange = () => draw($('r-year').value);
+
+    $('r-export').onclick = () => {
+      if (!records.length) return say('There are no records to export yet.');
+      const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+      const lines = [HEAD.join(','), ...records.map(r => [r.month, ...FIELDS.map(k => r[k]), q(r.note || '')].join(','))];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'money-records.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $('r-import').onclick = () => $('r-file').click();
+    $('r-file').onchange = async e => {
+      const file = e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      const lines = (await file.text()).replace(/^\ufeff/, '').split(/\r?\n/).filter(Boolean);
+      let next = records, count = 0;
+      for (const line of lines.slice(1)) {
+        const m = line.match(/^([^,]*),(\d+),(\d+),(\d+),(\d+),(\d+),(.*)$/);
+        const r = m && { month: m[1], income: +m[2], L: +m[3], V: +m[4], S: +m[5], F: +m[6], note: m[7].replace(/^"|"$/g, '').replace(/""/g, '"') };
+        if (!valid(r)) return say('Import stopped: this file does not match the exported CSV format.');
+        next = upsert(next, r); count++;
+      }
+      if (count && store(next)) { draw($('r-year').value); say('Imported ' + count + ' month(s). Matching months were replaced.'); }
+    };
+
+    const now = new Date();
+    $('r-month').value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    fill(); draw(String(now.getFullYear()));
+  })();
 </script>
 </body>
 </html>
