@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -230,6 +231,7 @@
   .records td button { margin-left:4px; cursor:pointer; font:inherit; color:inherit; background:none; border:1px solid #8aa0c4; border-radius:7px; padding:3px 7px; }
   .records small { display:block; color:var(--muted); }
   html[data-theme="dark"] .records input, html[data-theme="dark"] .records select { background:#0f1a2d; border-color:#3b4e70; }
+  .records input[hidden] { display:none; }
 </style>
 </head>
 <body>
@@ -389,7 +391,7 @@
       <label class="wide">Note (optional)<input type="text" id="r-note" maxlength="200" placeholder="Bonus, travel, extra spending"></label>
       <div class="wide rec-actions">
         <button type="submit" class="refresh-funds">Save month</button>
-        <button type="button" class="reset-btn" id="r-fill">Fill from plan above</button>
+        <button type="button" class="reset-btn" id="r-fill">Fill from plan</button>
       </div>
     </form>
     <p class="hint" id="r-status" aria-live="polite"></p>
